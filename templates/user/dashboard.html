@@ -1,0 +1,108 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block title %}Dashboard - SafeSphere{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-gray-50">
+    <main class="max-w-7xl mx-auto px-8 py-12">
+        <div class="text-center mb-12">
+            <h2 class="text-4xl text-gray-800 mb-3 font-medium">
+                Stay Safe, You're Not Alone
+            </h2>
+            <p class="text-xl text-gray-600">
+                Access emergency tools and support instantly
+            </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <!-- SOS Emergency -->
+            <a href="{% url 'user:sos' %}" class="group relative bg-white rounded-2xl p-8 text-left transition-all duration-200 hover:-translate-y-1 hover:shadow-2xl focus:outline-none focus:ring-4 border-2 border-red-200 shadow-lg focus:ring-red-200 col-span-1 md:col-span-2 lg:col-span-1">
+                <div class="absolute top-4 right-4 bg-red-100 text-red-700 px-3 py-1 rounded-full text-xs">
+                    Priority
+                </div>
+                <div class="w-16 h-16 rounded-2xl flex items-center justify-center mb-6 transition-transform duration-200 group-hover:scale-110 bg-red-50">
+                    <i data-lucide="alert-triangle" class="w-8 h-8 text-red-600" stroke-width="1.5"></i>
+                </div>
+                <h3 class="text-xl mb-3 text-red-700 font-medium">SOS Emergency</h3>
+                <p class="text-gray-600 leading-relaxed">
+                    Send an emergency alert with your location instantly
+                </p>
+                <div class="mt-6 flex items-center gap-2 text-sm transition-all duration-200 group-hover:gap-3 text-red-600">
+                    <span>Access now</span>
+                    <span>→</span>
+                </div>
+            </a>
+
+            <!-- Safe Zones Map -->
+            <a href="{% url 'user:map' %}" class="group relative bg-white rounded-2xl p-8 text-left transition-all duration-200 hover:-translate-y-1 hover:shadow-2xl focus:outline-none focus:ring-4 border border-gray-200 shadow-md focus:ring-[#1E3A8A]/30">
+                <div class="w-16 h-16 rounded-2xl flex items-center justify-center mb-6 transition-transform duration-200 group-hover:scale-110 bg-blue-50">
+                    <i data-lucide="map" class="w-8 h-8 text-[#1E3A8A]" stroke-width="1.5"></i>
+                </div>
+                <h3 class="text-xl mb-3 text-gray-800 font-medium">Safe Zones Map</h3>
+                <p class="text-gray-600 leading-relaxed">
+                    Find nearby shelters, hospitals, and safe areas
+                </p>
+                <div class="mt-6 flex items-center gap-2 text-sm transition-all duration-200 group-hover:gap-3 text-[#1E3A8A]">
+                    <span>Access now</span>
+                    <span>→</span>
+                </div>
+            </a>
+
+            <!-- Verified Alerts -->
+            <a href="{% url 'user:alerts' %}" class="group relative bg-white rounded-2xl p-8 text-left transition-all duration-200 hover:-translate-y-1 hover:shadow-2xl focus:outline-none focus:ring-4 border border-gray-200 shadow-md focus:ring-[#1E3A8A]/30">
+                <div class="w-16 h-16 rounded-2xl flex items-center justify-center mb-6 transition-transform duration-200 group-hover:scale-110 bg-blue-50">
+                    <i data-lucide="bell" class="w-8 h-8 text-[#1E3A8A]" stroke-width="1.5"></i>
+                </div>
+                <h3 class="text-xl mb-3 text-gray-800 font-medium">Verified Alerts</h3>
+                <p class="text-gray-600 leading-relaxed">
+                    Get real-time updates from trusted sources
+                </p>
+                <div class="mt-6 flex items-center gap-2 text-sm transition-all duration-200 group-hover:gap-3 text-[#1E3A8A]">
+                    <span>Access now</span>
+                    <span>→</span>
+                </div>
+            </a>
+
+            <!-- Share Location -->
+            <a href="{% url 'user:share_location' %}" class="group relative bg-white rounded-2xl p-8 text-left transition-all duration-200 hover:-translate-y-1 hover:shadow-2xl focus:outline-none focus:ring-4 border border-gray-200 shadow-md focus:ring-[#1E3A8A]/30">
+                <div class="w-16 h-16 rounded-2xl flex items-center justify-center mb-6 transition-transform duration-200 group-hover:scale-110 bg-blue-50">
+                    <i data-lucide="map-pin" class="w-8 h-8 text-[#1E3A8A]" stroke-width="1.5"></i>
+                </div>
+                <h3 class="text-xl mb-3 text-gray-800 font-medium">Share Location</h3>
+                <p class="text-gray-600 leading-relaxed">
+                    Share your live location with family or rescuers
+                </p>
+                <div class="mt-6 flex items-center gap-2 text-sm transition-all duration-200 group-hover:gap-3 text-[#1E3A8A]">
+                    <span>Access now</span>
+                    <span>→</span>
+                </div>
+            </a>
+
+            <!-- First Aid Guide -->
+            <a href="{% url 'user:first_aid' %}" class="group relative bg-white rounded-2xl p-8 text-left transition-all duration-200 hover:-translate-y-1 hover:shadow-2xl focus:outline-none focus:ring-4 border border-gray-200 shadow-md focus:ring-[#1E3A8A]/30">
+                <div class="w-16 h-16 rounded-2xl flex items-center justify-center mb-6 transition-transform duration-200 group-hover:scale-110 bg-blue-50">
+                    <i data-lucide="heart" class="w-8 h-8 text-[#1E3A8A]" stroke-width="1.5"></i>
+                </div>
+                <h3 class="text-xl mb-3 text-gray-800 font-medium">First Aid Guide</h3>
+                <p class="text-gray-600 leading-relaxed">
+                    Quick emergency medical instructions
+                </p>
+                <div class="mt-6 flex items-center gap-2 text-sm transition-all duration-200 group-hover:gap-3 text-[#1E3A8A]">
+                    <span>Access now</span>
+                    <span>→</span>
+                </div>
+            </a>
+        </div>
+
+        <div class="mt-12 bg-white border border-gray-200 rounded-2xl p-6 text-center">
+            <p class="text-gray-600">
+                <span class="text-[#1E3A8A]">Emergency Hotline:</span> Available 24/7 at
+                <a href="tel:+18005551234" class="text-[#22C55E] hover:underline font-bold ml-1">
+                    +1 (800) 555-1234
+                </a>
+            </p>
+        </div>
+    </main>
+</div>
+{% endblock %}

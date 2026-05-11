@@ -1,0 +1,418 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block title %}Verified Alerts - SafeSphere{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-gray-50 pb-20">
+    <div id="alerts-app">
+        <!-- Dashboard Sub-nav -->
+        <nav class="bg-white border-b border-gray-200 px-8 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="relative">
+                        <i data-lucide="globe" class="w-8 h-8 text-[#1E3A8A]" stroke-width="1.5"></i>
+                        <i data-lucide="shield" class="w-5 h-5 text-[#22C55E] absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2" stroke-width="2"></i>
+                    </div>
+                    <h1 class="text-2xl text-[#1E3A8A] font-medium">SafeSphere</h1>
+                </div>
+
+                <div class="flex items-center gap-4">
+                    <a href="{% url 'user:dashboard' %}" class="flex items-center gap-2 px-4 py-2 text-gray-700 hover:bg-gray-100 rounded-lg transition-colors">
+                        <i data-lucide="arrow-left" class="w-5 h-5"></i>
+                        Back to Dashboard
+                    </a>
+                </div>
+            </div>
+        </nav>
+
+        <main class="max-w-6xl mx-auto px-8 py-8">
+            <div class="bg-green-50 border-2 border-green-200 rounded-2xl p-4 mb-8 flex items-center justify-center gap-3">
+                <i data-lucide="shield-check" class="w-6 h-6 text-[#22C55E]"></i>
+                <p class="text-[#22C55E] font-medium">
+                    <span>Only Verified Information</span> - All alerts are confirmed by trusted sources
+                </p>
+            </div>
+
+            <div class="mb-8">
+                <div class="relative mb-6">
+                    <i data-lucide="search" class="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400"></i>
+                    <input
+                        type="text"
+                        id="alert-search"
+                        placeholder="Search alerts or location"
+                        class="w-full pl-12 pr-4 py-4 bg-white border-2 border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#1E3A8A] transition-all text-lg"
+                    >
+                </div>
+
+                <div class="flex flex-wrap gap-3" id="alert-filters">
+                    <button class="filter-btn px-6 py-3 rounded-xl transition-all border-2 border-transparent bg-blue-100 text-[#1E3A8A] shadow-sm font-medium" data-filter="all">
+                        <div class="flex items-center gap-2">
+                            <span>📢</span>
+                            <span>All Alerts</span>
+                            <span class="ml-1 px-2 py-0.5 rounded-full text-xs bg-white/50 count-all">7</span>
+                        </div>
+                    </button>
+                    <button class="filter-btn px-6 py-3 rounded-xl transition-all border-2 border-gray-200 bg-white text-gray-700 hover:border-gray-300 font-medium" data-filter="emergency">
+                        <div class="flex items-center gap-2">
+                            <span>🚨</span>
+                            <span>Emergency</span>
+                            <span class="ml-1 px-2 py-0.5 rounded-full text-xs bg-gray-100 count-emergency">1</span>
+                        </div>
+                    </button>
+                    <button class="filter-btn px-6 py-3 rounded-xl transition-all border-2 border-gray-200 bg-white text-gray-700 hover:border-gray-300 font-medium" data-filter="warning">
+                        <div class="flex items-center gap-2">
+                            <span>⚠️</span>
+                            <span>Warning</span>
+                            <span class="ml-1 px-2 py-0.5 rounded-full text-xs bg-gray-100 count-warning">2</span>
+                        </div>
+                    </button>
+                    <button class="filter-btn px-6 py-3 rounded-xl transition-all border-2 border-gray-200 bg-white text-gray-700 hover:border-gray-300 font-medium" data-filter="safe">
+                        <div class="flex items-center gap-2">
+                            <span>✅</span>
+                            <span>Safe Updates</span>
+                            <span class="ml-1 px-2 py-0.5 rounded-full text-xs bg-gray-100 count-safe">4</span>
+                        </div>
+                    </button>
+                </div>
+            </div>
+
+            <div id="alerts-list" class="space-y-4">
+                <!-- Sample Emergency Alert -->
+                <button class="alert-card w-full text-left bg-white border-2 border-red-200 rounded-2xl p-6 transition-all hover:shadow-lg hover:-translate-y-0.5 focus:outline-none" data-category="emergency">
+                    <div class="flex items-start justify-between mb-3">
+                        <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-red-100 text-red-700">
+                            <span class="text-base">🚨</span>
+                            <span class="text-sm font-medium">Emergency</span>
+                        </div>
+                        <div class="flex items-center gap-2 text-gray-500 text-sm">
+                            <i data-lucide="clock" class="w-4 h-4"></i>
+                            <span>5 minutes ago</span>
+                        </div>
+                    </div>
+                    <h3 class="text-xl text-gray-800 mb-2 font-bold">Airstrike Warning - Northern District</h3>
+                    <p class="text-gray-600 mb-4 leading-relaxed">Immediate threat detected in the northern district. Seek shelter immediately in designated safe zones.</p>
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-2 text-sm text-gray-500 font-medium">
+                            <i data-lucide="check-circle" class="w-4 h-4 text-[#22C55E]"></i>
+                            <span>Verified by National Emergency Services</span>
+                        </div>
+                        <div class="flex items-center gap-2 text-sm text-gray-500">
+                            <i data-lucide="map-pin" class="w-4 h-4"></i>
+                            <span>Northern District</span>
+                        </div>
+                    </div>
+                </button>
+
+                <!-- Sample Safe Update -->
+                <button class="alert-card w-full text-left bg-white border-2 border-green-200 rounded-2xl p-6 transition-all hover:shadow-lg hover:-translate-y-0.5 focus:outline-none" data-category="safe">
+                    <div class="flex items-start justify-between mb-3">
+                        <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-green-100 text-green-700">
+                            <span class="text-base">✅</span>
+                            <span class="text-sm font-medium">Safe Update</span>
+                        </div>
+                        <div class="flex items-center gap-2 text-gray-500 text-sm">
+                            <i data-lucide="clock" class="w-4 h-4"></i>
+                            <span>12 minutes ago</span>
+                        </div>
+                    </div>
+                    <h3 class="text-xl text-gray-800 mb-2 font-bold">Safe Corridor Open - East Highway</h3>
+                    <p class="text-gray-600 mb-4 leading-relaxed">Safe evacuation corridor now open on East Highway. Valid for next 6 hours.</p>
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-2 text-sm text-gray-500 font-medium">
+                            <i data-lucide="check-circle" class="w-4 h-4 text-[#22C55E]"></i>
+                            <span>Verified by UN Peacekeeping Forces</span>
+                        </div>
+                        <div class="flex items-center gap-2 text-sm text-gray-500">
+                            <i data-lucide="map-pin" class="w-4 h-4"></i>
+                            <span>East Highway Route 45</span>
+                        </div>
+                    </div>
+                </button>
+                
+                <!-- Sample Warning Alert -->
+                <button class="alert-card w-full text-left bg-white border-2 border-yellow-200 rounded-2xl p-6 transition-all hover:shadow-lg hover:-translate-y-0.5 focus:outline-none" data-category="warning">
+                    <div class="flex items-start justify-between mb-3">
+                        <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-yellow-100 text-yellow-700">
+                            <span class="text-base">⚠️</span>
+                            <span class="text-sm font-medium">Warning</span>
+                        </div>
+                        <div class="flex items-center gap-2 text-gray-500 text-sm">
+                            <i data-lucide="clock" class="w-4 h-4"></i>
+                            <span>2 hours ago</span>
+                        </div>
+                    </div>
+                    <h3 class="text-xl text-gray-800 mb-2 font-bold">Hazardous Material Spill - Industrial Zone</h3>
+                    <p class="text-gray-600 mb-4 leading-relaxed">Chemical spill reported in industrial zone. Avoid area until containment complete.</p>
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-2 text-sm text-gray-500 font-medium">
+                            <i data-lucide="check-circle" class="w-4 h-4 text-[#22C55E]"></i>
+                            <span>Verified by EPA</span>
+                        </div>
+                        <div class="flex items-center gap-2 text-sm text-gray-500">
+                            <i data-lucide="map-pin" class="w-4 h-4"></i>
+                            <span>Industrial Zone, Sector 7</span>
+                        </div>
+                    </div>
+                </button>
+            </div>
+            
+            <div id="no-alerts" class="hidden text-center py-20">
+                <div class="w-24 h-24 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-6">
+                    <i data-lucide="shield-check" class="w-12 h-12 text-[#22C55E]"></i>
+                </div>
+                <h3 class="text-2xl text-gray-800 mb-3 font-bold">No Active Alerts</h3>
+                <p class="text-lg text-gray-600">Stay safe. We'll notify you of any important updates.</p>
+            </div>
+        </main>
+    </div>
+
+    <!-- Alert Detail Modal (Initially Hidden) -->
+    <div id="alert-modal" class="hidden fixed inset-0 z-50 overflow-y-auto" aria-labelledby="modal-title" role="dialog" aria-modal="true">
+        <div class="flex items-center justify-center min-h-screen px-4 pt-4 pb-20 text-center sm:block sm:p-0">
+            <div id="modal-backdrop" class="fixed inset-0 transition-opacity bg-black bg-opacity-75"></div>
+            <span class="hidden sm:inline-block sm:align-middle sm:h-screen text-[0px]" aria-hidden="true">&#8203;</span>
+            <div class="inline-block align-bottom bg-white rounded-3xl text-left overflow-hidden shadow-2xl transform transition-all sm:my-8 sm:align-middle sm:max-w-2xl sm:w-full">
+                <div class="relative bg-white">
+                    <button id="close-modal" class="absolute right-6 top-6 p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-full z-10">
+                        <i data-lucide="x" class="w-6 h-6"></i>
+                    </button>
+                    
+                    <div id="modal-header-bg" class="h-4 p-0"></div>
+                    
+                    <div class="px-8 pb-8 pt-6">
+                        <div id="modal-category" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full mb-6"></div>
+                        
+                        <h3 id="modal-title" class="text-2xl font-bold text-gray-900 mb-4 tracking-tight leading-tight"></h3>
+                        
+                        <div class="flex flex-wrap items-center gap-6 mb-8 py-4 border-y border-gray-100">
+                            <div class="flex items-center gap-2 text-gray-500">
+                                <i data-lucide="clock" class="w-5 h-5"></i>
+                                <span id="modal-timestamp" class="text-sm"></span>
+                            </div>
+                            <div class="flex items-center gap-2 text-gray-500">
+                                <i data-lucide="check-circle" class="w-5 h-5 text-[#22C55E]"></i>
+                                <span id="modal-source" class="text-sm font-medium"></span>
+                            </div>
+                            <div id="modal-location-container" class="flex items-center gap-2 text-gray-500">
+                                <i data-lucide="map-pin" class="w-5 h-5"></i>
+                                <span id="modal-location" class="text-sm font-medium"></span>
+                            </div>
+                        </div>
+
+                        <div class="prose max-w-none text-gray-700 mb-8 leading-relaxed">
+                            <p id="modal-details" class="text-lg"></p>
+                        </div>
+
+                        <div id="modal-instructions-container" class="bg-gray-50 rounded-2xl p-6 border border-gray-100">
+                            <h4 class="text-gray-900 font-bold mb-4 flex items-center gap-2">
+                                <i data-lucide="list-checks" class="w-5 h-5 text-[#1E3A8A]"></i>
+                                Action Instructions
+                            </h4>
+                            <ul id="modal-instructions" class="space-y-4"></ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const filterBtns = document.querySelectorAll('.filter-btn');
+        const searchInput = document.getElementById('alert-search');
+        const noAlerts = document.getElementById('no-alerts');
+        const alertsList = document.getElementById('alerts-list');
+        
+        const modal = document.getElementById('alert-modal');
+        const closeBtn = document.getElementById('close-modal');
+        const backdrop = document.getElementById('modal-backdrop');
+        
+        let allAlerts = [];
+        let activeFilter = 'all';
+
+        function renderAlerts() {
+            const query = searchInput.value.toLowerCase();
+            alertsList.innerHTML = '';
+            
+            const filtered = allAlerts.filter(alert => {
+                const matchesFilter = activeFilter === 'all' || alert.category === activeFilter;
+                const matchesSearch = alert.title.toLowerCase().includes(query) || 
+                                    alert.description.toLowerCase().includes(query) ||
+                                    alert.location.toLowerCase().includes(query);
+                return matchesFilter && matchesSearch;
+            });
+
+            if (filtered.length === 0) {
+                noAlerts.classList.remove('hidden');
+                alertsList.classList.add('hidden');
+            } else {
+                noAlerts.classList.add('hidden');
+                alertsList.classList.remove('hidden');
+                
+                filtered.forEach(alert => {
+                    const card = createAlertCard(alert);
+                    alertsList.appendChild(card);
+                });
+                lucide.createIcons();
+            }
+            
+            updateFiltersCounts();
+        }
+
+        function createAlertCard(alert) {
+            const card = document.createElement('button');
+            const colorClass = alert.category === 'emergency' ? 'red' : (alert.category === 'safe' ? 'green' : 'yellow');
+            const icon = alert.category === 'emergency' ? '🚨' : (alert.category === 'safe' ? '✅' : '⚠️');
+            
+            card.className = `alert-card w-full text-left bg-white border-2 border-${colorClass}-200 rounded-2xl p-6 transition-all hover:shadow-lg hover:-translate-y-0.5 focus:outline-none`;
+            card.dataset.category = alert.category;
+            
+            const isResolved = alert.status === 'resolved';
+            const resolvedPill = isResolved ? `<span class="px-2 py-1 bg-gray-100 text-gray-600 rounded-lg text-xs font-bold uppercase tracking-widest border border-gray-200 relative top-0.5">Resolved</span>` : '';
+            const titleClass = isResolved ? 'text-xl text-gray-500 mb-2 font-bold line-through' : 'text-xl text-gray-800 mb-2 font-bold';
+            
+            card.innerHTML = `
+                <div class="flex items-start justify-between mb-3">
+                    <div class="flex items-center gap-3">
+                        <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-${colorClass}-100 text-${colorClass}-700">
+                            <span class="text-base">${icon}</span>
+                            <span class="text-sm font-medium">${alert.category.charAt(0).toUpperCase() + alert.category.slice(1)}</span>
+                        </div>
+                        ${resolvedPill}
+                    </div>
+                    <div class="flex items-center gap-2 text-gray-500 text-sm">
+                        <i data-lucide="clock" class="w-4 h-4"></i>
+                        <span>${formatTime(alert.timestamp)}</span>
+                    </div>
+                </div>
+                <h3 class="${titleClass}">${alert.title}</h3>
+                <p class="text-gray-600 mb-4 leading-relaxed">${alert.description}</p>
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-2 text-sm text-gray-500 font-medium">
+                        <i data-lucide="check-circle" class="w-4 h-4 text-[#22C55E]"></i>
+                        <span>Verified Source</span>
+                    </div>
+                    <div class="flex items-center gap-2 text-sm text-gray-500">
+                        <i data-lucide="map-pin" class="w-4 h-4"></i>
+                        <span>${alert.location}</span>
+                    </div>
+                </div>
+            `;
+            
+            card.addEventListener('click', () => showModal(alert));
+            return card;
+        }
+
+        function formatTime(timestamp) {
+            const date = new Date(timestamp);
+            const now = new Date();
+            const diffMs = now - date;
+            const diffMin = Math.floor(diffMs / 60000);
+            
+            if (diffMin < 1) return 'Just now';
+            if (diffMin < 60) return `${diffMin} minutes ago`;
+            const diffHr = Math.floor(diffMin / 60);
+            if (diffHr < 24) return `${diffHr} hours ago`;
+            return date.toLocaleDateString();
+        }
+
+        function updateFiltersCounts() {
+            document.querySelector('.count-all').textContent = allAlerts.length;
+            document.querySelector('.count-emergency').textContent = allAlerts.filter(a => a.category === 'emergency').length;
+            document.querySelector('.count-warning').textContent = allAlerts.filter(a => a.category === 'warning').length;
+            document.querySelector('.count-safe').textContent = allAlerts.filter(a => a.category === 'safe').length;
+        }
+
+        function showModal(alert) {
+            const category = alert.category;
+            const icon = category === 'emergency' ? '🚨' : (category === 'safe' ? '✅' : '⚠️');
+            
+            document.getElementById('modal-title').textContent = alert.title;
+            document.getElementById('modal-timestamp').textContent = formatTime(alert.timestamp);
+            document.getElementById('modal-source').textContent = 'Verified Source';
+            document.getElementById('modal-details').textContent = alert.description;
+            document.getElementById('modal-location').textContent = alert.location;
+            
+            const mCat = document.getElementById('modal-category');
+            const mHeader = document.getElementById('modal-header-bg');
+            
+            mCat.className = 'inline-flex items-center gap-2 px-3 py-1.5 rounded-full mb-6 font-bold';
+            if (category === 'emergency') {
+                mCat.innerHTML = `<span>${icon} Emergency</span>`;
+                mCat.classList.add('bg-red-100', 'text-red-700');
+                mHeader.className = 'h-4 bg-red-600';
+            } else if (category === 'safe') {
+                mCat.innerHTML = `<span>${icon} Safe Update</span>`;
+                mCat.classList.add('bg-green-100', 'text-green-700');
+                mHeader.className = 'h-4 bg-green-600';
+            } else {
+                mCat.innerHTML = `<span>${icon} Warning</span>`;
+                mCat.classList.add('bg-yellow-100', 'text-yellow-700');
+                mHeader.className = 'h-4 bg-yellow-500';
+            }
+            
+            const instList = document.getElementById('modal-instructions');
+            instList.innerHTML = '';
+            
+            const instructions = [
+                'Stay alert for further official updates',
+                'Keep emergency communication lines open',
+                'Follow the guidance of local personnel'
+            ];
+            
+            instructions.forEach((text, index) => {
+                const li = document.createElement('li');
+                li.className = 'flex items-start gap-3 text-gray-700';
+                li.innerHTML = `<span class="w-6 h-6 bg-blue-100 text-[#1E3A8A] rounded-full flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">${index + 1}</span> <span>${text}</span>`;
+                instList.appendChild(li);
+            });
+            
+            modal.classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function fetchAlerts() {
+            fetch('{% url "adminpanel:api_alerts_list" %}')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.status === 'success') {
+                        allAlerts = data.data;
+                        renderAlerts();
+                    }
+                })
+                .catch(err => console.error('Error fetching alerts:', err));
+        }
+
+        // Initial fetch
+        fetchAlerts();
+        // Poll every 10 seconds
+        setInterval(fetchAlerts, 10000);
+
+        filterBtns.forEach(btn => {
+            btn.addEventListener('click', function() {
+                filterBtns.forEach(b => {
+                    b.classList.remove('bg-blue-100', 'text-[#1E3A8A]', 'shadow-sm');
+                    b.classList.add('bg-white', 'text-gray-700', 'border-gray-200');
+                    b.classList.remove('border-transparent');
+                });
+                this.classList.add('bg-blue-100', 'text-[#1E3A8A]', 'shadow-sm');
+                this.classList.remove('bg-white', 'text-gray-700', 'border-gray-200');
+                this.classList.add('border-transparent');
+                activeFilter = this.dataset.filter;
+                renderAlerts();
+            });
+        });
+
+        searchInput.addEventListener('input', renderAlerts);
+
+        function closeModal() {
+            modal.classList.add('hidden');
+        }
+
+        closeBtn.addEventListener('click', closeModal);
+        backdrop.addEventListener('click', closeModal);
+    });
+</script>
+{% endblock %}

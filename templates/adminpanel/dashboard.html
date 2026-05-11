@@ -1,0 +1,268 @@
+{% extends 'adminpanel/base.html' %}
+{% load static %}
+
+{% block title %}Admin Dashboard - SafeSphere{% endblock %}
+{% block page_title %}Operational Dashboard{% endblock %}
+
+{% block admin_content %}
+<div class="space-y-8">
+    <!-- Overview Stats -->
+    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
+        <div class="bg-white rounded-3xl p-6 shadow-xl border border-gray-100 hover:shadow-2xl transition-all group">
+            <div class="flex items-start justify-between mb-6">
+                <div class="bg-red-50 w-16 h-16 rounded-2xl flex items-center justify-center transition-transform group-hover:scale-110">
+                    <i data-lucide="alert-triangle" class="w-8 h-8 text-red-600"></i>
+                </div>
+                <span class="text-xs font-black text-red-600 bg-red-50 px-3 py-1 rounded-full uppercase tracking-widest" id="sos-trend">LIVE</span>
+            </div>
+            <h3 class="text-xs font-black text-gray-400 uppercase tracking-widest mb-1">Active SOS Requests</h3>
+            <p class="text-4xl font-black text-gray-900" id="sos-count">{{ active_sos_count|default:"0" }}</p>
+        </div>
+
+        <div class="bg-white rounded-3xl p-6 shadow-xl border border-gray-100 hover:shadow-2xl transition-all group">
+            <div class="flex items-start justify-between mb-6">
+                <div class="bg-blue-50 w-16 h-16 rounded-2xl flex items-center justify-center transition-transform group-hover:scale-110">
+                    <i data-lucide="users" class="w-8 h-8 text-blue-600"></i>
+                </div>
+                <span class="text-xs font-black text-blue-600 bg-blue-50 px-3 py-1 rounded-full uppercase tracking-widest">ACTIVE</span>
+            </div>
+            <h3 class="text-xs font-black text-gray-400 uppercase tracking-widest mb-1">Total System Users</h3>
+            <p class="text-4xl font-black text-gray-900" id="user-count">{{ total_users_count|default:"0" }}</p>
+        </div>
+
+        <div class="bg-white rounded-3xl p-6 shadow-xl border border-gray-100 hover:shadow-2xl transition-all group">
+            <div class="flex items-start justify-between mb-6">
+                <div class="bg-yellow-50 w-16 h-16 rounded-2xl flex items-center justify-center transition-transform group-hover:scale-110">
+                    <i data-lucide="bell" class="w-8 h-8 text-yellow-600"></i>
+                </div>
+                <span class="text-xs font-black text-yellow-600 bg-yellow-50 px-3 py-1 rounded-full uppercase tracking-widest">VERIFIED</span>
+            </div>
+            <h3 class="text-xs font-black text-gray-400 uppercase tracking-widest mb-1">Verified Alerts</h3>
+            <p class="text-4xl font-black text-gray-900" id="alerts-count">{{ verified_alerts_count|default:"0" }}</p>
+        </div>
+
+        <div class="bg-white rounded-3xl p-6 shadow-xl border border-gray-100 hover:shadow-2xl transition-all group">
+            <div class="flex items-start justify-between mb-6">
+                <div class="bg-green-50 w-16 h-16 rounded-2xl flex items-center justify-center transition-transform group-hover:scale-110">
+                    <i data-lucide="map" class="w-8 h-8 text-green-600"></i>
+                </div>
+                <span class="text-xs font-black text-green-600 bg-green-50 px-3 py-1 rounded-full uppercase tracking-widest">ONLINE</span>
+            </div>
+            <h3 class="text-xs font-black text-gray-400 uppercase tracking-widest mb-1">Safe Zones</h3>
+            <p class="text-4xl font-black text-gray-900" id="safezones-count">{{ safe_zones_count|default:"0" }}</p>
+        </div>
+    </div>
+
+    <!-- Live Activity and Recent Alerts -->
+    <div class="grid grid-cols-1 xl:grid-cols-12 gap-8">
+        <!-- Live SOS Feed -->
+        <div class="xl:col-span-8 bg-white rounded-3xl shadow-xl border border-gray-100 p-8">
+            <div class="flex items-center justify-between mb-8">
+                <div>
+                    <h3 class="text-xl font-black text-gray-900 tracking-tight">Live SOS Activity</h3>
+                    <div class="flex items-center gap-2 mt-1">
+                        <div class="w-2 h-2 bg-red-600 rounded-full animate-pulse"></div>
+                        <p class="text-xs text-gray-400 font-bold uppercase tracking-widest">Real-time Command Feed</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="space-y-4" id="sos-feed">
+                <p class="text-center text-gray-400 py-10">No active SOS requests</p>
+            </div>
+        </div>
+
+        <!-- Recent Alerts Side Panel -->
+        <div class="xl:col-span-4 bg-white rounded-3xl shadow-xl border border-gray-100 p-8">
+            <h3 class="text-xl font-black text-gray-900 mb-8 tracking-tight">System Alerts</h3>
+            
+            <div class="space-y-4" id="alerts-feed">
+                <p class="text-center text-gray-400 py-10">No recent alerts</p>
+            </div>
+            
+            <a href="{% url 'adminpanel:manage_alerts' %}" class="block w-full mt-8 py-4 bg-gray-50 text-[#1E3A8A] font-black rounded-2xl hover:bg-blue-50 transition-all border border-blue-100 uppercase tracking-widest text-xs text-center">Manage Alert System</a>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const sosCount = document.getElementById('sos-count');
+        const userCount = document.getElementById('user-count');
+        const alertsCount = document.getElementById('alerts-count');
+        const safezonesCount = document.getElementById('safezones-count');
+        const sosFeed = document.getElementById('sos-feed');
+        const alertsFeed = document.getElementById('alerts-feed');
+
+        function formatTime(timestamp) {
+            const date = new Date(timestamp);
+            const now = new Date();
+            const diffMin = Math.floor((now - date) / 60000);
+            if (diffMin < 1) return 'Just now';
+            return `${diffMin} min ago`;
+        }
+
+        function updateDashboard() {
+            // SOS Requests
+            fetch('{% url "user:api_sos_list" %}')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.status === 'success') {
+                        const activeSos = data.data.filter(s => s.status !== 'completed');
+                        sosCount.textContent = activeSos.length;
+                        
+                        sosFeed.innerHTML = '';
+                        if (activeSos.length === 0) {
+                            sosFeed.innerHTML = '<p class="text-center text-gray-400 py-10">No active SOS requests</p>';
+                        } else {
+                            activeSos.slice(0, 5).forEach(sos => {
+                                const item = document.createElement('div');
+                                item.className = "flex items-center justify-between p-5 rounded-2xl border-2 border-gray-50 hover:border-red-100 transition-all group cursor-pointer bg-white hover:bg-red-50/10";
+                                item.innerHTML = `
+                                    <div class="flex items-center gap-5 flex-1">
+                                        <div class="w-14 h-14 bg-red-100 rounded-2xl flex items-center justify-center shrink-0">
+                                            <i data-lucide="map-pin" class="w-6 h-6 text-red-600"></i>
+                                        </div>
+                                        <div class="flex-1">
+                                            <p class="text-lg font-black text-gray-900 mb-1">User #${sos.user}</p>
+                                            <div class="flex items-center gap-2 text-sm text-gray-500 font-medium">
+                                                <i data-lucide="alert-circle" class="w-4 h-4"></i>
+                                                <span>${sos.emergency_type}</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="flex items-center gap-8">
+                                        <div class="text-right">
+                                            <p class="text-xs font-black text-gray-400 uppercase tracking-widest mb-1">Reported</p>
+                                            <p class="text-sm font-bold text-gray-800">${formatTime(sos.created_at)}</p>
+                                        </div>
+                                        <span class="px-3 py-1 ${sos.status === 'pending' ? 'bg-red-600' : 'bg-blue-600'} text-white text-[10px] font-black rounded-lg uppercase tracking-widest">${sos.status}</span>
+                                    </div>
+                                `;
+                                sosFeed.appendChild(item);
+                            });
+                        }
+                        lucide.createIcons();
+                    }
+                });
+
+            // Alerts
+            fetch('{% url "adminpanel:api_alerts_list" %}')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.status === 'success') {
+                        alertsCount.textContent = data.data.length;
+                        alertsFeed.innerHTML = '';
+                        if (data.data.length === 0) {
+                            alertsFeed.innerHTML = '<p class="text-center text-gray-400 py-10">No recent alerts</p>';
+                        } else {
+                            data.data.slice(0, 3).forEach(alert => {
+                                const icon = alert.category === 'emergency' ? '🚨' : (alert.category === 'safe' ? '✅' : '⚠️');
+                                const color = alert.category === 'emergency' ? 'red' : (alert.category === 'safe' ? 'green' : 'yellow');
+                                const item = document.createElement('div');
+                                item.className = `p-5 rounded-2xl border-2 border-gray-50 hover:border-${color}-200 transition-all cursor-pointer bg-${color}-50/20`;
+                                item.innerHTML = `
+                                    <div class="flex items-start justify-between mb-4">
+                                        <div class="flex items-center gap-3">
+                                            <span class="text-2xl">${icon}</span>
+                                            <h4 class="font-black text-gray-900 leading-tight">${alert.title}</h4>
+                                        </div>
+                                    </div>
+                                    <div class="flex items-center justify-between mt-6">
+                                        <div class="flex items-center gap-2 text-xs text-gray-400 font-bold uppercase tracking-widest">
+                                            <i data-lucide="clock" class="w-4 h-4"></i>
+                                            <span>${formatTime(alert.timestamp)}</span>
+                                        </div>
+                                        <span class="text-[10px] font-black text-${color}-600 bg-${color}-100 px-3 py-1 rounded-full uppercase tracking-tighter">${alert.category}</span>
+                                    </div>
+                                `;
+                                alertsFeed.appendChild(item);
+                            });
+                        }
+                        lucide.createIcons();
+                    }
+                });
+
+            fetch('{% url "adminpanel:api_safezones_list" %}')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.status === 'success') {
+                        safezonesCount.textContent = data.data.length;
+                    }
+                });
+
+            // Users
+            fetch('{% url "adminpanel:api_user_list" %}')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.status === 'success') {
+                        userCount.textContent = data.data.length;
+                    }
+                });
+        }
+
+        updateDashboard();
+        setInterval(updateDashboard, 10000);
+    });
+</script>
+
+    <!-- Active Map Preview -->
+    <div class="bg-white rounded-3xl shadow-xl border border-gray-100 p-8">
+        <div class="flex items-center justify-between mb-8">
+            <div>
+                <h3 class="text-xl font-black text-gray-900 tracking-tight">Active Operations Map</h3>
+                <p class="text-xs text-gray-400 font-bold uppercase tracking-widest mt-1">Live Zone Monitoring</p>
+            </div>
+            <button class="p-3 bg-gray-50 rounded-xl hover:bg-gray-100 transition-all">
+                <i data-lucide="maximize" class="w-5 h-5 text-gray-600"></i>
+            </button>
+        </div>
+
+        <div class="h-[500px] bg-gradient-to-br from-gray-200 via-gray-100 to-gray-200 relative rounded-2xl overflow-hidden shadow-inner border border-gray-100">
+            <!-- Map Grid -->
+            <div class="absolute inset-0 opacity-10" style="background-image: repeating-linear-gradient(0deg, transparent, transparent 40px, #000 40px, #000 41px), repeating-linear-gradient(90deg, transparent, transparent 40px, #000 40px, #000 41px);"></div>
+            
+            <!-- Map Topology Lines -->
+            <svg class="absolute inset-0 w-full h-full opacity-20">
+                <path d="M 100 200 Q 250 100 450 250 T 800 200" stroke="#000" stroke-width="2" fill="none" />
+                <path d="M 150 400 Q 350 350 550 450 T 950 400" stroke="#000" stroke-width="2" fill="none" />
+            </svg>
+
+            <!-- Map Markers -->
+            <div class="absolute top-[20%] left-[25%] group cursor-pointer">
+                <div class="w-12 h-12 bg-red-600 rounded-full border-4 border-white shadow-2xl animate-pulse flex items-center justify-center">
+                    <i data-lucide="alert-triangle" class="w-6 h-6 text-white"></i>
+                </div>
+                <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-3 hidden group-hover:block transition-all">
+                    <div class="bg-gray-900 text-white text-[10px] px-3 py-1.5 rounded-lg font-black uppercase tracking-widest whitespace-nowrap shadow-2xl">CRITICAL: USER #1247</div>
+                </div>
+            </div>
+
+            <div class="absolute top-[50%] left-[60%] group cursor-pointer">
+                <div class="w-12 h-12 bg-green-600 rounded-full border-4 border-white shadow-2xl flex items-center justify-center">
+                    <i data-lucide="shield" class="w-6 h-6 text-white"></i>
+                </div>
+                <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-3 hidden group-hover:block transition-all">
+                    <div class="bg-gray-900 text-white text-[10px] px-3 py-1.5 rounded-lg font-black uppercase tracking-widest whitespace-nowrap shadow-2xl">SAFE ZONE: ALPHA</div>
+                </div>
+            </div>
+
+            <!-- Legend Overlay -->
+            <div class="absolute bottom-10 left-10 flex gap-6 bg-white/95 backdrop-blur-md px-6 py-4 rounded-2xl shadow-2xl border border-white">
+                <div class="flex items-center gap-3">
+                    <div class="w-4 h-4 bg-red-600 rounded-full shadow-lg"></div>
+                    <span class="text-xs font-black text-gray-900 uppercase tracking-widest">Active SOS (12)</span>
+                </div>
+                <div class="flex items-center gap-3">
+                    <div class="w-4 h-4 bg-green-600 rounded-full shadow-lg"></div>
+                    <span class="text-xs font-black text-gray-900 uppercase tracking-widest">Safe Zones (24)</span>
+                </div>
+                <div class="flex items-center gap-3">
+                    <div class="w-4 h-4 bg-blue-600 rounded-full shadow-lg"></div>
+                    <span class="text-xs font-black text-gray-900 uppercase tracking-widest">Rescuers (5)</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

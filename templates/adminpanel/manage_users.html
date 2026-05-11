@@ -1,0 +1,239 @@
+{% extends 'adminpanel/base.html' %}
+{% load static %}
+
+{% block title %}Manage Users - SafeSphere Admim{% endblock %}
+{% block page_title %}User Management{% endblock %}
+
+{% block admin_content %}
+<div class="space-y-8">
+    <div class="bg-white rounded-3xl shadow-xl border border-gray-100 p-8">
+        <!-- Tabs -->
+        <div class="flex gap-2 mb-8 border-b-2 border-gray-100">
+            <button id="users-tab-btn" class="tab-btn flex items-center gap-3 px-8 py-4 transition-all border-b-4 border-[#1E3A8A] text-[#1E3A8A]">
+                <i data-lucide="users" class="w-5 h-5"></i>
+                <span class="font-black uppercase tracking-widest text-xs">Citizen Users</span>
+            </button>
+            <button id="volunteers-tab-btn" class="tab-btn flex items-center gap-3 px-8 py-4 transition-all border-b-4 border-transparent text-gray-400 hover:text-gray-600">
+                <i data-lucide="user-check" class="w-5 h-5"></i>
+                <span class="font-black uppercase tracking-widest text-xs">Volunteers</span>
+            </button>
+        </div>
+
+        <!-- Search and Filters -->
+        <div class="flex flex-col md:flex-row items-center gap-4 mb-8">
+            <div class="flex-1 relative w-full">
+                <i data-lucide="search" class="absolute left-5 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400"></i>
+                <input
+                    type="text"
+                    id="user-search"
+                    placeholder="Search by name, email or ID..."
+                    class="w-full pl-14 pr-6 py-4 bg-gray-50 border-2 border-gray-100 rounded-2xl focus:outline-none focus:ring-4 focus:ring-blue-100 focus:border-[#1E3A8A] transition-all font-medium"
+                >
+            </div>
+
+            <div class="flex items-center gap-3 w-full md:w-auto">
+                <select id="role-filter" class="flex-1 md:w-48 px-6 py-4 bg-gray-50 border-2 border-gray-100 rounded-2xl focus:outline-none focus:ring-4 focus:ring-blue-100 font-bold text-xs uppercase tracking-widest text-gray-600">
+                    <option value="all">All Roles</option>
+                    <option value="user">Citizens</option>
+                    <option value="volunteer">Volunteers</option>
+                    <option value="admin">Administrators</option>
+                </select>
+                <select id="status-filter" class="flex-1 md:w-48 px-6 py-4 bg-gray-50 border-2 border-gray-100 rounded-2xl focus:outline-none focus:ring-4 focus:ring-blue-100 font-bold text-xs uppercase tracking-widest text-gray-600">
+                    <option value="all">All Status</option>
+                    <option value="active">Active</option>
+                    <option value="blocked">Blocked</option>
+                    <option value="pending">Pending Review</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Tables Container -->
+        <div id="users-table-container">
+            <div class="overflow-x-auto rounded-2xl border-2 border-gray-50">
+                <table class="w-full text-left">
+                    <thead class="bg-gray-50 border-b-2 border-gray-100">
+                        <tr>
+                            <th class="px-8 py-5 text-[10px] font-black text-gray-400 uppercase tracking-[0.2em]">User Profile</th>
+                            <th class="px-8 py-5 text-[10px] font-black text-gray-400 uppercase tracking-[0.2em]">Contact Info</th>
+                            <th class="px-8 py-5 text-[10px] font-black text-gray-400 uppercase tracking-[0.2em]">Access Level</th>
+                            <th class="px-8 py-5 text-[10px] font-black text-gray-400 uppercase tracking-[0.2em]">Status</th>
+                            <th class="px-8 py-5 text-right text-[10px] font-black text-gray-400 uppercase tracking-[0.2em]">Management</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-50" id="users-table-body">
+                        <!-- Dynamic Content -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="volunteers-table-container" class="hidden">
+            <div class="overflow-x-auto rounded-2xl border-2 border-gray-50">
+                <table class="w-full text-left">
+                    <thead class="bg-gray-50 border-b-2 border-gray-100">
+                        <tr>
+                            <th class="px-8 py-5 text-[10px] font-black text-gray-400 uppercase tracking-[0.2em]">Volunteer Profile</th>
+                            <th class="px-8 py-5 text-[10px] font-black text-gray-400 uppercase tracking-[0.2em]">Activity Level</th>
+                            <th class="px-8 py-5 text-[10px] font-black text-gray-400 uppercase tracking-[0.2em]">Status</th>
+                            <th class="px-8 py-5 text-right text-[10px] font-black text-gray-400 uppercase tracking-[0.2em]">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-50" id="volunteers-table-body">
+                        <!-- Dynamic Content -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const uTab = document.getElementById('users-tab-btn');
+        const vTab = document.getElementById('volunteers-tab-btn');
+        const uCont = document.getElementById('users-table-container');
+        const vCont = document.getElementById('volunteers-table-container');
+        const uTableBody = document.getElementById('users-table-body');
+        const vTableBody = document.getElementById('volunteers-table-body');
+        const searchInput = document.getElementById('user-search');
+        const roleFilter = document.getElementById('role-filter');
+        const statusFilter = document.getElementById('status-filter');
+
+        let currentRole = 'all';
+        let currentStatus = 'all';
+        let currentTab = 'users';
+
+        function fetchUsers() {
+            const params = new URLSearchParams({
+                role: currentTab === 'volunteers' ? 'volunteer' : currentRole,
+                status: currentStatus,
+                search: searchInput.value
+            });
+            
+            fetch(`{% url "adminpanel:api_user_list" %}?${params.toString()}`)
+                .then(r => r.json())
+                .then(data => {
+                    if (data.status === 'success') {
+                        renderTable(data.data);
+                    }
+                });
+        }
+
+        function toggleUserStatus(userId) {
+            fetch('{% url "adminpanel:api_user_toggle_status" %}', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-CSRFToken': '{{ csrf_token }}' },
+                body: JSON.stringify({ user_id: userId })
+            }).then(r => r.json()).then(data => {
+                if (data.status === 'success') {
+                    fetchUsers();
+                } else {
+                    alert('Error: ' + data.message);
+                }
+            });
+        }
+
+        function renderTable(users) {
+            const targetBody = currentTab === 'users' ? uTableBody : vTableBody;
+            targetBody.innerHTML = '';
+            
+            users.forEach(u => {
+                const tr = document.createElement('tr');
+                tr.className = "hover:bg-blue-50/30 transition-all group";
+                
+                if (currentTab === 'users') {
+                    tr.innerHTML = `
+                        <td class="px-8 py-6">
+                            <div class="flex items-center gap-4">
+                                <div class="w-12 h-12 bg-[#1E3A8A] text-white rounded-2xl flex items-center justify-center font-black text-lg shadow-lg">
+                                    ${u.username[0].toUpperCase()}
+                                </div>
+                                <div>
+                                    <p class="font-black text-gray-900">${u.full_name || u.username}</p>
+                                    <p class="text-[10px] text-gray-400 font-bold">UID: ${u.id}</p>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="px-8 py-6">
+                            <div class="space-y-1">
+                                <div class="flex items-center gap-2 text-xs font-bold text-gray-600">
+                                    <i data-lucide="mail" class="w-3 h-3"></i>
+                                    <span>${u.email}</span>
+                                </div>
+                                <div class="flex items-center gap-2 text-xs font-bold text-gray-600">
+                                    <i data-lucide="phone" class="w-3 h-3"></i>
+                                    <span>${u.phone || 'No phone'}</span>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="px-8 py-6">
+                            <span class="px-3 py-1 bg-gray-100 text-gray-600 rounded-lg text-[10px] font-black uppercase tracking-widest">${u.role}</span>
+                        </td>
+                        <td class="px-8 py-6">
+                            <span class="inline-flex items-center gap-2 px-3 py-1 ${u.is_active ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'} rounded-lg text-[10px] font-black uppercase tracking-widest">
+                                <div class="w-1.5 h-1.5 ${u.is_active ? 'bg-green-600' : 'bg-red-600'} rounded-full"></div>
+                                ${u.is_active ? 'Active' : 'Blocked'}
+                            </span>
+                        </td>
+                        <td class="px-8 py-6 text-right">
+                            <button onclick="toggleUserStatus(${u.id})" class="p-3 ${u.is_active ? 'hover:bg-red-50 text-red-600' : 'hover:bg-green-50 text-green-600'} rounded-xl transition-all shadow-sm active:scale-95 border border-transparent">
+                                <i data-lucide="${u.is_active ? 'ban' : 'check-circle'}" class="w-5 h-5"></i>
+                            </button>
+                        </td>
+                    `;
+                } else {
+                    // Volunteer specific view
+                    tr.innerHTML = `
+                        <td class="px-8 py-6">
+                            <div class="flex items-center gap-4">
+                                <div class="w-12 h-12 bg-blue-600 text-white rounded-2xl flex items-center justify-center font-black text-lg shadow-lg">
+                                    ${u.username[0].toUpperCase()}
+                                </div>
+                                <div>
+                                    <p class="font-black text-gray-900">${u.full_name || u.username}</p>
+                                    <p class="text-[10px] text-gray-400 font-bold">V-ID: ${u.id}</p>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="px-8 py-6">
+                             <span class="px-3 py-1 bg-blue-100 text-blue-700 rounded-lg text-[10px] font-black uppercase tracking-widest">Active Responder</span>
+                        </td>
+                        <td class="px-8 py-6">
+                            <span class="inline-flex items-center gap-2 px-3 py-1 ${u.is_active ? 'bg-green-100 text-green-700' : 'bg-yellow-100 text-yellow-700'} rounded-lg text-[10px] font-black uppercase tracking-widest">
+                                ${u.is_active ? 'Verified' : 'Pending'}
+                            </span>
+                        </td>
+                        <td class="px-8 py-6 text-right">
+                             <button onclick="toggleUserStatus(${u.id})" class="px-4 py-2 ${u.is_active ? 'bg-red-50 text-red-600' : 'bg-green-600 text-white shadow-green-100'} rounded-xl text-[10px] font-black uppercase tracking-widest transition-all">
+                                ${u.is_active ? 'Revoke' : 'Approve'}
+                             </button>
+                        </td>
+                    `;
+                }
+                targetBody.appendChild(tr);
+            });
+            lucide.createIcons();
+        }
+
+        window.toggleUserStatus = toggleUserStatus;
+
+        uTab.addEventListener('click', () => {
+            currentTab = 'users'; uTab.classList.add('border-[#1E3A8A]', 'text-[#1E3A8A]'); uTab.classList.remove('border-transparent', 'text-gray-400');
+            vTab.classList.remove('border-[#1E3A8A]', 'text-[#1E3A8A]'); vTab.classList.add('border-transparent', 'text-gray-400');
+            uCont.classList.remove('hidden'); vCont.classList.add('hidden'); fetchUsers();
+        });
+
+        vTab.addEventListener('click', () => {
+            currentTab = 'volunteers'; vTab.classList.add('border-[#1E3A8A]', 'text-[#1E3A8A]'); vTab.classList.remove('border-transparent', 'text-gray-400');
+            uTab.classList.remove('border-[#1E3A8A]', 'text-[#1E3A8A]'); uTab.classList.add('border-transparent', 'text-gray-400');
+            vCont.classList.remove('hidden'); uCont.classList.add('hidden'); fetchUsers();
+        });
+
+        searchInput.addEventListener('input', fetchUsers);
+        roleFilter.addEventListener('change', (e) => { currentRole = e.target.value; fetchUsers(); });
+        statusFilter.addEventListener('change', (e) => { currentStatus = e.target.value; fetchUsers(); });
+
+        fetchUsers();
+    });
+</script>
+{% endblock %}

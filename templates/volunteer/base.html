@@ -1,0 +1,98 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Volunteer Portal - SafeSphere{% endblock %}</title>
+    <script src="https://unpkg.com/@tailwindcss/browser@4"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="{% static 'css/theme.css' %}">
+    <style>
+        body { font-family: 'Outfit', sans-serif; }
+    </style>
+    {% block head %}{% endblock %}
+</head>
+<body class="bg-gray-50 h-screen overflow-hidden flex">
+    <!-- Volunteer Sidebar -->
+    <aside class="w-64 bg-[#1E3A8A] h-screen flex flex-col shrink-0">
+        <div class="p-6 border-b border-white/10">
+            <div class="flex items-center gap-3 mb-2">
+                <div class="relative">
+                    <i data-lucide="globe" class="w-8 h-8 text-white" stroke-width="1.5"></i>
+                    <i data-lucide="shield" class="w-5 h-5 text-[#22C55E] absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2" stroke-width="2"></i>
+                </div>
+                <h1 class="text-xl text-white font-bold tracking-tight">SafeSphere</h1>
+            </div>
+            <p class="text-xs text-white/60 uppercase font-bold tracking-widest">Volunteer Portal</p>
+        </div>
+
+        <nav class="flex-1 p-4">
+            <div class="space-y-2">
+                <a href="{% url 'volunteer:dashboard' %}" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all {% if request.resolver_match.url_name == 'dashboard' %}bg-white text-[#1E3A8A] shadow-lg{% else %}text-white/80 hover:bg-white/10{% endif %}">
+                    <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+                    <span class="font-medium">Dashboard</span>
+                </a>
+                <a href="{% url 'volunteer:sos_list' %}" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all {% if request.resolver_match.url_name == 'sos_list' or request.resolver_match.url_name == 'sos_detail' %}bg-white text-[#1E3A8A] shadow-lg{% else %}text-white/80 hover:bg-white/10{% endif %}">
+                    <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+                    <span class="font-medium">SOS Requests</span>
+                </a>
+                <a href="{% url 'volunteer:active_rescue' %}" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all {% if request.resolver_match.url_name == 'active_rescue' or request.resolver_match.url_name == 'rescue_navigation' %}bg-white text-[#1E3A8A] shadow-lg{% else %}text-white/80 hover:bg-white/10{% endif %}">
+                    <i data-lucide="navigation" class="w-5 h-5"></i>
+                    <span class="font-medium">Active Rescue</span>
+                </a>
+                <a href="{% url 'volunteer:completed' %}" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all {% if request.resolver_match.url_name == 'completed' or request.resolver_match.url_name == 'rescue_completion' %}bg-white text-[#1E3A8A] shadow-lg{% else %}text-white/80 hover:bg-white/10{% endif %}">
+                    <i data-lucide="check-circle" class="w-5 h-5"></i>
+                    <span class="font-medium">Completed</span>
+                </a>
+                <a href="{% url 'volunteer:profile' %}" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all {% if request.resolver_match.url_name == 'profile' %}bg-white text-[#1E3A8A] shadow-lg{% else %}text-white/80 hover:bg-white/10{% endif %}">
+                    <i data-lucide="user" class="w-5 h-5"></i>
+                    <span class="font-medium">Profile</span>
+                </a>
+            </div>
+        </nav>
+
+        <div class="p-4 border-t border-white/10">
+            <div class="bg-green-500/20 border border-green-500/30 rounded-xl p-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-2 h-2 bg-[#22C55E] rounded-full animate-pulse"></div>
+                    <span class="text-sm text-white font-medium">Online & Available</span>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <div class="flex-1 flex flex-col overflow-hidden">
+        <!-- Top Nav -->
+        <header class="bg-white border-b border-gray-200 h-18 flex items-center justify-between px-8 shrink-0">
+            <h2 class="text-xl font-bold text-gray-800">{% block page_title %}Volunteer Dashboard{% endblock %}</h2>
+            
+            <div class="flex items-center gap-6">
+                <div class="flex items-center gap-3">
+                    <div class="text-right">
+                        <p class="text-sm font-bold text-gray-800">{{ user.username }}</p>
+                        <p class="text-xs text-green-600 font-medium">Certified Rescuer</p>
+                    </div>
+                    <div class="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center border-2 border-white shadow-sm overflow-hidden">
+                        <i data-lucide="user" class="w-5 h-5 text-[#1E3A8A]"></i>
+                    </div>
+                </div>
+                <div class="h-8 w-px bg-gray-200"></div>
+                <a href="{% url 'core:logout' %}" class="text-gray-400 hover:text-red-600 transition-colors">
+                    <i data-lucide="log-out" class="w-5 h-5"></i>
+                </a>
+            </div>
+        </header>
+
+        <main class="flex-1 overflow-y-auto p-8 bg-gray-50">
+            {% block volunteer_content %}{% endblock %}
+        </main>
+    </div>
+
+    <script>
+        lucide.createIcons();
+    </script>
+</body>
+</html>

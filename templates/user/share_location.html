@@ -1,0 +1,330 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block title %}Share Location - SafeSphere{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-gray-50 pb-20">
+    <!-- Navbar for Share Location -->
+    <nav class="bg-white border-b border-gray-200 px-8 py-4">
+        <div class="flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="relative">
+                    <i data-lucide="globe" class="w-8 h-8 text-[#1E3A8A]" stroke-width="1.5"></i>
+                    <i data-lucide="shield" class="w-5 h-5 text-[#22C55E] absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2" stroke-width="2"></i>
+                </div>
+                <h1 class="text-2xl text-[#1E3A8A] font-medium">SafeSphere</h1>
+            </div>
+
+            <div class="flex items-center gap-4">
+                <a href="{% url 'user:dashboard' %}" class="flex items-center gap-2 px-4 py-2 text-gray-700 hover:bg-gray-100 rounded-lg transition-colors">
+                    <i data-lucide="arrow-left" class="w-5 h-5"></i>
+                    Back to Dashboard
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="h-[calc(100vh-80px)] p-8 flex flex-col lg:flex-row gap-8">
+        <!-- Map Section -->
+        <div class="flex-1 rounded-2xl shadow-lg border border-gray-200 relative overflow-hidden min-h-[400px]" id="map-share">
+            <!-- Map will load here -->
+            
+            <div class="absolute bottom-6 right-6 flex flex-col gap-2">
+                <button class="p-3 bg-white rounded-xl shadow-md border border-gray-100 hover:bg-gray-50 transition-all">
+                    <i data-lucide="plus" class="w-5 h-5 text-gray-600"></i>
+                </button>
+                <button class="p-3 bg-white rounded-xl shadow-md border border-gray-100 hover:bg-gray-50 transition-all">
+                    <i data-lucide="minus" class="w-5 h-5 text-gray-600"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Controls Section -->
+        <div class="w-full lg:w-[480px] space-y-6">
+            <!-- Current Location Card -->
+            <div class="bg-white rounded-2xl shadow-lg border border-gray-200 p-6">
+                <h3 class="text-xl text-gray-800 mb-4 flex items-center gap-2 font-bold">
+                    <i data-lucide="map-pin" class="w-6 h-6 text-[#1E3A8A]"></i>
+                    Your Current Location
+                </h3>
+
+                <div class="bg-gray-50 rounded-xl p-4 mb-4">
+                    <p class="text-xs text-gray-500 uppercase font-bold tracking-wider mb-2">Coordinates</p>
+                    <p id="current-coords" class="text-lg text-gray-800 font-mono font-medium">GPS Access Required</p>
+                </div>
+
+                <button
+                    id="refresh-location"
+                    class="w-full flex items-center justify-center gap-2 px-4 py-3 bg-[#1E3A8A] text-white rounded-xl transition-all hover:bg-[#152a61] shadow-lg font-bold active:scale-95"
+                >
+                    <i data-lucide="navigation-2" class="w-5 h-5"></i>
+                    <span>Enable Location</span>
+                </button>
+            </div>
+
+            <!-- Active Sharing Status (Initial Hidden) -->
+            <div id="active-sharing" class="hidden bg-green-50 border-2 border-green-200 rounded-2xl p-6">
+                <div class="flex items-center gap-3 mb-6">
+                    <div class="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center">
+                        <div class="w-3 h-3 bg-[#22C55E] rounded-full animate-pulse"></div>
+                    </div>
+                    <div>
+                        <h3 class="text-lg text-green-800 font-bold">Location Sharing Active</h3>
+                        <p class="text-sm text-green-600">Your location is being shared securely</p>
+                    </div>
+                </div>
+
+                <div class="space-y-3 mb-6 text-green-700 font-medium">
+                    <div class="flex items-center gap-3">
+                        <i data-lucide="clock" class="w-5 h-5"></i>
+                        <span class="text-sm">Duration: <span id="active-duration-text">1 hour</span></span>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <i data-lucide="users" class="w-5 h-5"></i>
+                        <span class="text-sm">Shared with selected contacts</span>
+                    </div>
+                </div>
+
+                <button
+                    id="stop-sharing"
+                    class="w-full flex items-center justify-center gap-2 px-4 py-3 bg-white border-2 border-red-200 text-red-600 hover:bg-red-50 rounded-xl transition-colors font-bold"
+                >
+                    <i data-lucide="stop-circle" class="w-5 h-5"></i>
+                    Stop Sharing
+                </button>
+            </div>
+
+            <!-- Pre-sharing Controls -->
+            <div id="sharing-setup" class="space-y-6">
+                <div class="bg-white rounded-2xl shadow-lg border border-gray-200 p-6">
+                    <h3 class="text-xl text-gray-800 mb-4 font-bold">Share Duration</h3>
+                    <div class="space-y-3">
+                        <label class="duration-option flex items-center gap-3 p-4 rounded-xl border-2 transition-all cursor-pointer border-[#1E3A8A] bg-blue-50">
+                            <input type="radio" name="duration" value="15 minutes" class="w-5 h-5 text-[#1E3A8A]">
+                            <span class="text-gray-800 font-medium">15 minutes</span>
+                        </label>
+                        <label class="duration-option flex items-center gap-3 p-4 rounded-xl border-2 transition-all cursor-pointer border-gray-200 hover:border-gray-300 bg-white shadow-sm">
+                            <input type="radio" name="duration" value="1 hour" checked class="w-5 h-5 text-[#1E3A8A]">
+                            <span class="text-gray-800 font-medium">1 hour</span>
+                        </label>
+                        <label class="duration-option flex items-center gap-3 p-4 rounded-xl border-2 transition-all cursor-pointer border-gray-200 hover:border-gray-300 bg-white shadow-sm">
+                            <input type="radio" name="duration" value="Until turned off" class="w-5 h-5 text-[#1E3A8A]">
+                            <span class="text-gray-800 font-medium">Until turned off</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl shadow-lg border border-gray-200 p-6">
+                    <div class="mb-6">
+                        <label class="block text-sm font-bold text-gray-700 mb-2">Emergency Contact Number</label>
+                        <input type="tel" id="contact-number" class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#1E3A8A]" placeholder="e.g. +1234567890">
+                    </div>
+                
+                    <button
+                        id="start-sharing"
+                        class="w-full py-4 bg-[#22C55E] text-white rounded-xl font-bold hover:bg-[#1db053] transition-colors shadow-lg flex items-center justify-center gap-2 mb-6"
+                    >
+                        <i data-lucide="share-2" class="w-5 h-5"></i>
+                        Share Live Location
+                    </button>
+
+                    <div class="bg-blue-50 border-2 border-blue-200 rounded-xl p-4 flex items-start gap-3">
+                        <i data-lucide="lock" class="w-5 h-5 text-[#1E3A8A] shrink-0 mt-0.5"></i>
+                        <p class="text-sm text-gray-700 font-medium">
+                            Your location is shared securely and only with selected people. You can stop sharing anytime.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Share Methods Overlay (Only when sharing) -->
+            <div id="share-methods" class="hidden bg-white rounded-2xl shadow-lg border border-gray-200 p-6">
+                <h3 class="text-xl text-gray-800 mb-6 font-bold">Share With</h3>
+                
+                <div class="space-y-4">
+                    <button id="copy-link" class="w-full flex items-center gap-3 px-4 py-3 bg-gray-100 hover:bg-gray-200 rounded-xl transition-all border border-gray-200 font-medium text-gray-700">
+                        <i data-lucide="copy" class="w-5 h-5"></i>
+                        <span id="copy-text">Copy Live Link</span>
+                    </button>
+
+                    <div class="grid grid-cols-3 gap-3">
+                        <button class="flex flex-col items-center gap-2 px-4 py-4 bg-green-50 hover:bg-green-100 border-2 border-green-200 rounded-2xl transition-all group">
+                            <i data-lucide="message-circle" class="w-6 h-6 text-green-600 group-hover:scale-110 transition-transform"></i>
+                            <span class="text-[10px] uppercase font-bold text-green-700 tracking-wider">WhatsApp</span>
+                        </button>
+                        <button class="flex flex-col items-center gap-2 px-4 py-4 bg-blue-50 hover:bg-blue-100 border-2 border-blue-200 rounded-2xl transition-all group">
+                            <i data-lucide="phone" class="w-6 h-6 text-blue-600 group-hover:scale-110 transition-transform"></i>
+                            <span class="text-[10px] uppercase font-bold text-blue-700 tracking-wider">SMS</span>
+                        </button>
+                        <button class="flex flex-col items-center gap-2 px-4 py-4 bg-purple-50 hover:bg-purple-100 border-2 border-purple-200 rounded-2xl transition-all group">
+                            <i data-lucide="mail" class="w-6 h-6 text-purple-600 group-hover:scale-110 transition-transform"></i>
+                            <span class="text-[10px] uppercase font-bold text-purple-700 tracking-wider">Email</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const startSharingBtn = document.getElementById('start-sharing');
+        const stopSharingBtn = document.getElementById('stop-sharing');
+        const activeSharing = document.getElementById('active-sharing');
+        const sharingSetup = document.getElementById('sharing-setup');
+        const shareMethods = document.getElementById('share-methods');
+        const durationOptions = document.querySelectorAll('.duration-option');
+        const refreshBtn = document.getElementById('refresh-location');
+        const coordsText = document.getElementById('current-coords');
+        const activeDurationText = document.getElementById('active-duration-text');
+        const copyBtn = document.getElementById('copy-link');
+        const copyText = document.getElementById('copy-text');
+
+        let selectedDuration = "1 hour";
+        let currentShareUrl = "";
+        let currentCoords = null;
+        let map = L.map('map-share').setView([18.5204, 73.8567], 13);
+        let userMarker = null;
+
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '© OpenStreetMap contributors'
+        }).addTo(map);
+
+        async function updateLocation() {
+            const icon = refreshBtn.querySelector('svg') || refreshBtn.querySelector('i');
+            if (icon) icon.classList.add('animate-spin');
+            coordsText.textContent = 'Updating...';
+
+            try {
+                currentCoords = await SafeSphereLocation.get();
+                coordsText.textContent = SafeSphereLocation.format(currentCoords) + " (Verified)";
+                map.setView([currentCoords.lat, currentCoords.lng], 16);
+                
+                if (userMarker) map.removeLayer(userMarker);
+                const uIcon = L.divIcon({
+                    className: 'custom-div-icon',
+                    html: `<div style="display:flex;align-items:center;justify-content:center;border-radius:50%;border:3px solid white;font-size:1.5rem;width:44px;height:44px;background-color:#1E3A8A;box-shadow:0 4px 6px -1px rgb(0 0 0/0.1)">🧑</div>`,
+                    iconSize: [44, 44],
+                    iconAnchor: [22, 44]
+                });
+                userMarker = L.marker([currentCoords.lat, currentCoords.lng], { icon: uIcon }).addTo(map).bindPopup("You are here").openPopup();
+                
+            } catch (error) {
+                console.error("[ShareLocation] Error detecting location:", error);
+                coordsText.textContent = "Location access denied or unavailable";
+            } finally {
+                if (icon) icon.classList.remove('animate-spin');
+                if (currentCoords) {
+                    refreshBtn.disabled = true;
+                    refreshBtn.classList.replace('bg-[#1E3A8A]', 'bg-gray-400');
+                    refreshBtn.classList.remove('hover:bg-[#152a61]', 'active:scale-95');
+                    refreshBtn.innerHTML = '<i data-lucide="check-circle" class="w-5 h-5"></i> <span>Location Enabled</span>';
+                    lucide.createIcons();
+                }
+            }
+        }
+
+        // REMOVED AUTO-CALL TO updateLocation() per strict requirements.
+
+        durationOptions.forEach(opt => {
+            opt.addEventListener('click', function() {
+                durationOptions.forEach(o => {
+                    o.classList.remove('border-[#1E3A8A]', 'bg-blue-50');
+                    o.classList.add('border-gray-200', 'bg-white', 'shadow-sm');
+                });
+                this.classList.add('border-[#1E3A8A]', 'bg-blue-50');
+                this.classList.remove('border-gray-200', 'bg-white', 'shadow-sm');
+                const radio = this.querySelector('input');
+                radio.checked = true;
+                selectedDuration = radio.value;
+            });
+        });
+
+        refreshBtn.addEventListener('click', updateLocation);
+
+        startSharingBtn.addEventListener('click', function() {
+            if (!currentCoords) {
+                alert('⚠️ Please detect your location first by clicking "Enable Location".');
+                return;
+            }
+            
+            const phone = document.getElementById('contact-number').value.trim();
+            if (!phone) {
+                alert('⚠️ Please enter a mobile number to share your location with.');
+                return;
+            }
+
+            const payload = {
+                latitude: currentCoords.lat,
+                longitude: currentCoords.lng,
+                duration: selectedDuration,
+                phone: phone
+            };
+
+            fetch('{% url "user:api_location_share" %}', {
+                method: 'POST',
+                body: JSON.stringify(payload),
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': SafeSphereLocation.getCsrfToken()
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    currentShareUrl = data.share_url;
+                    activeDurationText.textContent = selectedDuration;
+                    sharingSetup.classList.add('hidden');
+                    activeSharing.classList.remove('hidden');
+                    shareMethods.classList.remove('hidden');
+                    
+                    // The server has already grabbed the phone payload and dispatched the SMS to the FAST2SMS gateway!
+                    alert("Sharing initialized. SMS alert dispatched securely by server.");
+
+                    // Start live tracking
+                    SafeSphereLocation.watch((coords) => {
+                        currentCoords = coords;
+                        coordsText.textContent = SafeSphereLocation.format(currentCoords) + " (Live)";
+                        if (userMarker) {
+                            userMarker.setLatLng([coords.lat, coords.lng]);
+                        }
+                    });
+                } else {
+                    alert('Error starting share: ' + data.message);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('An error occurred while starting location sharing.');
+            });
+        });
+
+        stopSharingBtn.addEventListener('click', function() {
+            SafeSphereLocation.stopWatch();
+            activeSharing.classList.add('hidden');
+            shareMethods.classList.add('hidden');
+            sharingSetup.classList.remove('hidden');
+        });
+
+        copyBtn.addEventListener('click', function() {
+            if (!currentShareUrl) return;
+            navigator.clipboard.writeText(currentShareUrl).then(() => {
+                const originalHtml = this.innerHTML;
+                this.innerHTML = '<i data-lucide="check" class="w-5 h-5 text-green-600"></i> <span class="text-green-600">Link Copied!</span>';
+                lucide.createIcons();
+                setTimeout(() => {
+                    this.innerHTML = originalHtml;
+                    lucide.createIcons();
+                }, 2000);
+            });
+        });
+    });
+</script>
+{% endblock %}

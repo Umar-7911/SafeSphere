@@ -1,0 +1,150 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block title %}Sign Up - SafeSphere{% endblock %}
+
+{% block head %}
+<style>
+/* Add any specific styles for the signup page if needed */
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="min-h-[calc(100-72px)] bg-gray-50 flex">
+    <!-- Safety Illustration (Hidden on small screens) -->
+    <div class="hidden lg:flex flex-1 bg-[#1E3A8A] items-center justify-center p-12 text-white relative overflow-hidden">
+        <div class="relative z-10 max-w-lg">
+            <div class="mb-12">
+                <div class="relative inline-block">
+                    <i data-lucide="globe" class="w-16 h-16 text-blue-300" stroke-width="1"></i>
+                    <i data-lucide="shield" class="w-10 h-10 text-[#22C55E] absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2" stroke-width="2"></i>
+                </div>
+                <h1 class="text-5xl font-bold mt-6 mb-4">You're Not Alone.</h1>
+                <p class="text-xl text-blue-100 leading-relaxed">
+                    SafeSphere connects you with immediate help, emergency resources, and a supportive community when you need it most.
+                </p>
+            </div>
+
+            <div class="space-y-6">
+                <div class="flex items-start gap-4">
+                    <div class="w-10 h-10 rounded-full bg-blue-800/50 flex items-center justify-center shrink-0">
+                        <i data-lucide="zap" class="w-5 h-5 text-yellow-400"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-semibold text-lg">Instant SOS Response</h3>
+                        <p class="text-blue-200">Alert nearby volunteers and emergency services in one tap.</p>
+                    </div>
+                </div>
+                <div class="flex items-start gap-4">
+                    <div class="w-10 h-10 rounded-full bg-blue-800/50 flex items-center justify-center shrink-0">
+                        <i data-lucide="map-pin" class="w-5 h-5 text-blue-300"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-semibold text-lg">Real-time Safety Maps</h3>
+                        <p class="text-blue-200">Find verified safe zones and medical centers near you.</p>
+                    </div>
+                </div>
+                <div class="flex items-start gap-4">
+                    <div class="w-10 h-10 rounded-full bg-blue-800/50 flex items-center justify-center shrink-0">
+                        <i data-lucide="users" class="w-5 h-5 text-green-400"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-semibold text-lg">Trusted Support Network</h3>
+                        <p class="text-blue-200">Connect with certified volunteers and specialists.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Decorative circles -->
+        <div class="absolute -bottom-24 -left-24 w-96 h-96 bg-blue-500/10 rounded-full blur-3xl"></div>
+        <div class="absolute -top-24 -right-24 w-96 h-96 bg-blue-400/10 rounded-full blur-3xl"></div>
+    </div>
+
+    <!-- Signup Form -->
+    <div class="flex-1 flex items-center justify-center p-6 bg-gray-50">
+        <div class="w-full max-w-md">
+            <div class="bg-white rounded-3xl shadow-xl p-8 md:p-10 border border-gray-100">
+                <div class="text-center mb-8">
+                    <h2 class="text-2xl font-bold text-gray-800 mb-2">Create Your Account</h2>
+                    <p class="text-gray-600">
+                        Join SafeSphere to access emergency resources and support
+                    </p>
+                </div>
+
+                <form method="post" action="{% url 'core:signup' %}" class="space-y-4">
+                    {% csrf_token %}
+
+                    {% if form.errors %}
+                        <div class="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl text-sm mb-4">
+                            Please correct the errors below.
+                        </div>
+                    {% endif %}
+
+                    <div>
+                        <label for="username" class="block mb-2 text-sm font-medium text-gray-700">Username</label>
+                        <div class="relative">
+                            <i data-lucide="user" class="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400"></i>
+                            <input type="text" name="username" id="username" class="w-full pl-12 pr-4 py-3 bg-gray-50 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#1E3A8A] focus:border-transparent transition-all" placeholder="Choose a username" required>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="email" class="block mb-2 text-sm font-medium text-gray-700">Email Address</label>
+                        <div class="relative">
+                            <i data-lucide="mail" class="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400"></i>
+                            <input type="email" name="email" id="email" class="w-full pl-12 pr-4 py-3 bg-gray-50 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#1E3A8A] focus:border-transparent transition-all" placeholder="your.email@example.com" required>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="phone" class="block mb-2 text-sm font-medium text-gray-700">Phone Number</label>
+                        <div class="relative">
+                            <i data-lucide="phone" class="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400"></i>
+                            <input type="tel" name="phone" id="phone" class="w-full pl-12 pr-4 py-3 bg-gray-50 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#1E3A8A] focus:border-transparent transition-all" placeholder="+1 (555) 000-0000">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="role" class="block mb-2 text-sm font-medium text-gray-700">Join As</label>
+                        <div class="relative">
+                            <i data-lucide="user-check" class="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400"></i>
+                            <select name="role" id="role" class="w-full pl-12 pr-4 py-3 bg-gray-50 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#1E3A8A] focus:border-transparent transition-all appearance-none" required>
+                                <option value="user">User (Looking for support)</option>
+                                <option value="volunteer">Volunteer (Willing to help)</option>
+                            </select>
+                            <i data-lucide="chevron-down" class="absolute right-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400 pointer-events-none"></i>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="password" class="block mb-2 text-sm font-medium text-gray-700">Password</label>
+                        <div class="relative">
+                            <i data-lucide="lock" class="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400"></i>
+                            <input type="password" name="password" id="password" class="w-full pl-12 pr-4 py-3 bg-gray-50 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#1E3A8A] focus:border-transparent transition-all" placeholder="Create a strong password" required>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="w-full py-4 bg-[#1E3A8A] text-white rounded-xl font-bold hover:bg-[#152a61] transition-colors shadow-lg mt-6">
+                        Create Account
+                    </button>
+
+                    <div class="text-center mt-6">
+                        <p class="text-gray-600 text-sm">
+                            Already have an account? 
+                            <a href="{% url 'core:login' %}" class="text-[#1E3A8A] font-bold hover:underline ml-1">Login</a>
+                        </p>
+                    </div>
+                </form>
+
+                <div class="mt-8 pt-6 border-t border-gray-100">
+                    <div class="flex items-center gap-2 text-xs text-gray-500 bg-blue-50 p-4 rounded-xl">
+                        <i data-lucide="lock" class="w-4 h-4 text-[#1E3A8A] shrink-0"></i>
+                        <p>Your safety data is secure and private. We protect your information with end-to-end encryption.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
